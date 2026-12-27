@@ -5,7 +5,7 @@ const on=()=>{try{return localStorage.getItem('kubichoBgm')!=='off'}catch(e){ret
 const A={};
 const COUNCIL=['dsg','vote','nc','recall','bud','ndsg','nvote','down'];
 const track=()=>{if(!G)return'calm';const s=G.q&&G.q[0],p=G.ph;
- if(p=='camp'||p=='count')return'campaign';if(p=='win'||p=='nwin')return'win';
+ if(p=='camp'||p=='pcamp'||p=='count')return'campaign';if(p=='win'||p=='nwin')return'win';
  if((p=='term'||p=='nat')&&s){if(s.k=='race'||s.k=='disq')return'campaign';if(s.k=='desi'||s.pho)return'win';if(COUNCIL.includes(s.k)||s.id=='hyak')return'council'}
  return'calm'};
 const hush=k=>{for(const n in A)if(n!=k)A[n].pause()};

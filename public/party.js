@@ -1,6 +1,6 @@
 // 離党、移籍、入党、引き抜き、離党勧告（国会議員のあいだ）
 const MVR=[{id:'sei',n:'政策の違いを訴える',s:'pol',d:'党に反対票を投じたことがあるか、党内評価が低いと説得力が増す'},{id:'jimo',n:'地元のためだと説く',s:'net',d:'後援会を一軒ずつ回る。地盤が厚いほど通じる'},{id:'pos',n:'役職を約束させてから移る',s:'talk',d:'移った先ですぐ役職に就く。受け入れは渋られ、地元の目も厳しい'}];
-const mvLock=i=>{const N=G.N;return i<4&&N.h=='衆'&&N.pty!=4&&(N.pr??(G.nw==2))};
+const mvLock=i=>{const N=G.N;return i<4&&N.pty!=4&&(N.pr??(G.nw==2))};
 const mvWait=()=>{const N=G.N;return N.mq==null?0:Math.max(0,4-(N.q-N.mq))};
 const govN=()=>{const N=G.N;return[N.gov.m,...N.gov.co].reduce((a,i)=>a+N.seat[i],0)};
 const pDist=(a,b)=>Math.hypot(...PTY[a].v.map((v,k)=>v-PTY[b].v[k]));
@@ -10,7 +10,7 @@ const mvCost=s=>{const N=G.N;return N.pty==4?1.5:(s.p==4?4:4+pDist(N.pty,s.p)*3.
 const pct=x=>Math.round(x*100)+'%';
 OP.mvl=()=>{if(G.ap<1||G.N.pm||mvWait())return;G.q=[{k:'mvl'}];render(1)};
 NC.mvl=()=>{const N=G.N,no=N.pty==4;return`<h2>${no?'党に入る':'離党・移籍を考える'}</h2><p class="big">${no?'後ろ盾のない議席は、身軽で、心細い。':`${PTY[N.pty].n}の名札を外すと、何が残るか。夜の議員宿舎で、紙に書き出してみた。`}</p>
- ${[0,1,2,3,4].filter(i=>i!=N.pty).map(i=>{const l=mvLock(i);return ch('mvp',i,i==4?'離党して無所属になる':PTY[i].n+(no?'に入る':'へ移る'),i==4?'党の縛りが消える。代表選、入閣、比例での復活当選もなくなる':l?'比例での復活当選のため、次の総選挙まで移れません':`${[N.gov.m,...N.gov.co].includes(i)?'与党':'野党'}　${vecT(PTY[i].v)}　信頼${Math.round(N.rel[i])}　受け入れの見込み ${pct(mvAcc({p:i}))}`,'',l)}).join('')}
+ ${[0,1,2,3,4].filter(i=>i!=N.pty).map(i=>{const l=mvLock(i);return ch('mvp',i,i==4?'離党して無所属になる':PTY[i].n+(no?'に入る':'へ移る'),i==4?'党の縛りが消える。代表選、入閣、比例での復活当選もなくなる':l?'比例で当選したため、次の選挙まで移れません':`${[N.gov.m,...N.gov.co].includes(i)?'与党':'野党'}　${vecT(PTY[i].v)}　信頼${Math.round(N.rel[i])}　受け入れの見込み ${pct(mvAcc({p:i}))}`,'',l)}).join('')}
  <small>受け入れの見込みは、相手の党との信頼、知名度、地盤、当選回数で上がり、党を移るたびに下がります。信頼は「国会と政局」の協議で積めます。${no?'':mvLock(0)?'比例代表で当選した議員は、その選挙で争った別の党へ移ると議席を失う決まりが、実際の国会法にもあります。':'離れた党は、次の選挙であなたの選挙区に対抗馬を立てます。'}</small>${btn('disno','','いまは動かない','b3')}`};
 OP.mvp=i=>{G.q[0]={k:'mv',p:+i,why:null,fo:0};render(1)};
 OP.mvw=w=>{G.q[0].why=w;render()};OP.mvf=f=>{G.q[0].fo=+f;render()};

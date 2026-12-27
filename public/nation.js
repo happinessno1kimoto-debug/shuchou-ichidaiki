@@ -1,5 +1,5 @@
 // 知事、国会議員、大臣、総理大臣
-const surn=()=>pk(SUR.filter(x=>x!==G.nm));
+const surn=()=>freshS();
 /* ---------- 次の職へ ---------- */
 const TERMK='c,pol,done,term,ix,ix0,pop,pop0,fund,free,dbt,born,died,opp,opk,soc,cmb,rec'.split(',');
 function leaveOffice(mid){if(mid)hist('{市長}を任期途中で辞職');const s={};TERMK.forEach(k=>s[k]=G[k]);G.past.push({n:tp('{名長}'),term:G.term,done:G.done.slice(),pop0:G.pop0,pop:G.pop,snap:G.tier=='city'?JSON.parse(JSON.stringify(s)):null});
@@ -27,13 +27,13 @@ function distr(tot,sh){const s=sh.reduce((a,b)=>a+b,0),r=sh.map(v=>Math.floor(v/
 function shares(){const N=G.N,g=N.gov.m,d=(N.ap-43)*.0075,s=[.46,.27,.145,.05,.075];const op=g==0?1:0;if(g!=0){s[g]+=.08;s[0]-=.08}s[g]+=d;s[op]-=d*.65;s[2]-=d*.35;if(N.wv&&N.pty<4)s[N.pty]+=cl(N.wv,-.02,.02);if(N.lead)s[N.pty]+=cl((N.fame-45)*.0028+N.law.length*.004,-.06,.17);return s.map(v=>Math.max(.02,v+(R()-.5)*.035))}
 function genElec(){const N=G.N,old=N.gov.m,was=N.seat.slice();N.seat=distr(465,shares());N.wv=0;N.lt=0;const top=[0,1,2,3].sort((a,b)=>N.seat[b]-N.seat[a])[0],co=[];let s=N.seat[top];for(const p of[3,2,1,0]){if(s>=233||co.length>1)break;if(p==top||p==(top?0:1))continue;co.push(p);s+=N.seat[p]}
  N.gov={m:top,co};if(top!=old){if(N.pm&&N.pty!=top)endPM('総選挙で政権を失う');N.ap=52;N.npm=surn();if(!(N.lead&&N.pty==top))N.post=null}q({k:'gen',was,chg:top!=old});if(N.lead&&N.pty==top&&!N.pm)q({k:'desi'})}
-function natRes(win){const N=G.N,E=G.E,r=E.v[0]/Math.max(...E.v);G.own+=300;G.q=[];let ok=win;if(win)hist(`${fmt(E.v[0])}票で${N.win+1}回目の当選。${N.h}議院議員に`);else if(N.h=='衆'&&N.pty!=4&&r>.8){ok=2;N.jib=cl(N.jib-6);hist('小選挙区で敗れるも、比例代表で復活当選')}
- if(ok){N.win++;N.ut=0;N.pr=ok===2?1:0;G.ph='nwin';G.nw=ok}else{const w=N.pm;if(w)endPM('自身の議席を失う');N.lead=0;N.lc=0;N.post=null;hist(`${N.h}議院選挙で落選`);G.ph='nlose'}
+function natRes(win){const N=G.N,E=G.E,r=E.prop?0:E.v[0]/Math.max(...E.v);G.own+=300;G.q=[];let ok=win&&E.prop?3:win;if(win)hist(E.prop?`比例代表で${N.win+1}回目の当選。${N.h}議院議員に`:`${fmt(E.v[0])}票で${N.win+1}回目の当選。${N.h}議院議員に`);else if(!E.prop&&N.h=='衆'&&N.pty!=4&&r>.8){ok=2;N.jib=cl(N.jib-6);hist('小選挙区で敗れるも、比例代表で復活当選')}
+ if(ok){N.win++;N.ut=0;N.pr=ok===2||ok===3?1:0;if(ok!==3)N.pc=0;G.ph='nwin';G.nw=ok}else{const w=N.pm;if(w)endPM('自身の議席を失う');N.lead=0;N.lc=0;N.post=null;hist(`${N.h}議院選挙で落選`);G.ph='nlose'}
  const ar=aidRes();if(ar)G.q.push(ar);if(N.h=='衆')genElec();G.pend='nTurn';render(1)}
-VW.nwin=()=>`<div class="cover" style="background:var(--redf)"><h1>${G.nw==2?'復活当選':'当選'}</h1><p>${G.nw==2?'小選挙区では敗れた。日付が変わったころ、比例の名簿からあなたの名前が呼ばれた。':'胸に議員バッジをつける。直径二センチの金色が、思ったより重い。'}</p></div>${nScene()}<div class="pad stk"><h2>${G.N.h}議院議員　${G.nm} ${G.gv}</h2><p>${PTY[G.N.pty].n}　当選${G.N.win}回</p>${btn('ngo','','国会へ向かう')}</div>`;
-VW.nlose=()=>`<div class="hero"><h2>落選</h2></div><div class="pad stk"><p class="big">選挙区を一軒ずつ回った靴が、玄関に並んでいる。国会は、あなたのいないまま始まる。</p>${G.age<78?btn('nretry','',`次の選挙まで地元を歩く（${G.age+3}歳）`):''}${btn('nfin','','政治の世界を離れる','b3')}</div>`;
+VW.nwin=()=>`<div class="cover" style="background:var(--redf)"><h1>${G.nw==2?'復活当選':'当選'}</h1><p>${G.nw==2?'小選挙区では敗れた。日付が変わったころ、比例の名簿からあなたの名前が呼ばれた。':G.nw==3?'党の得票が積み上がり、名簿の横に花がついた。選挙区を持たない議員として、国会へ向かう。':'胸に議員バッジをつける。直径二センチの金色が、思ったより重い。'}</p></div>${nScene()}<div class="pad stk"><h2>${G.N.h}議院議員　${G.nm} ${G.gv}</h2><p>${PTY[G.N.pty].n}　当選${G.N.win}回</p>${btn('ngo','','国会へ向かう')}</div>`;
+VW.nlose=()=>`<div class="hero"><h2>落選</h2></div><div class="pad stk"><p class="big">${G.E.prop?'名簿の線は、あなたの名前の少し上で引かれた。':'選挙区を一軒ずつ回った靴が、玄関に並んでいる。'}国会は、あなたのいないまま始まる。</p>${G.age<78?btn('nretry','',`次の選挙まで地元を歩く（${G.age+3}歳）`):''}${btn('nfin','','政治の世界を離れる','b3')}</div>`;
 OP.ngo=()=>{G.ph='nat';G.tab='main';if(!G.q.length){G.pend=null;nTurn()}else render(1)};
-OP.nretry=()=>{const N=G.N;G.y+=3;G.age+=3;G.own+=400;G.hp=cl(G.hp+35);N.jib=cl(N.jib+9);N.fame=cl(N.fame-5);N.ap=ri(33,56);N.par=cl(N.par-5);G.q=[];hist('浪人。地元を歩き直す');natCamp()};
+OP.nretry=()=>{const N=G.N;G.y+=3;G.age+=3;G.own+=400;G.hp=cl(G.hp+35);N.jib=cl(N.jib+9);N.fame=cl(N.fame-5);N.ap=ri(33,56);N.par=cl(N.par-5);G.q=[];hist('浪人。地元を歩き直す');goElec()};
 OP.nfin=()=>finish('nret');
 /* ---------- 四半期 ---------- */
 const NLAB={jib:'地盤',fame:'知名度',par:'党内評価',ap:'内閣支持率',eco:'経済',dip:'外交',fis:'財政',uni:'党の結束'};
@@ -63,9 +63,9 @@ function offer(){const N=G.N,s=nScore();if(!inGov()){if(s>50&&!N.post)q({k:'offe
 NC.offer=s=>{const N=G.N;return`<h2>内閣改造と党人事</h2><p class="big">${inGov()?'携帯が鳴る。官邸の番号だった。「君にお願いしたい仕事がある」。':'党本部に呼ばれた。'}${N.post?`いまの職は${N.post.n}。`:''}</p>${s.o.map((o,i)=>ch('offer',i,o.n+'を引き受ける',o.k=='min'?'知名度と実績が伸びる。地元に帰る時間は減る':o.k=='kan'?'党の人事と資金を握り、同志が増える':'大臣への階段。党内評価が上がる')).join('')}${ch('offer','x','無役で党と地元に専念する','同志と地盤を固める')}`};
 OP.offer=i=>{const N=G.N,o=G.q[0].o[i];let c;if(o){N.post=o;hist(o.k=='min'?`${o.n}として入閣`:`${o.n}に就任`);c=nfx(o.k=='min'?{fame:8,par:3,jib:-2}:o.k=='kan'?{ally:12,par:5}:{par:4,fame:2});G.q[0]=res(o.k=='min'?'認証式':o.n,o.k=='min'?'モーニングの襟を直し、長い廊下を歩く。かつて陳情に通った省の、いちばん奥の部屋が自分の席になった。':'名刺の肩書きが一行増え、鳴る電話の数が三倍になった。',c)}else{N.post=null;G.q[0]=res('無役','朝の駅前に立つ時間ができた。',nfx({jib:6,ally:4,par:-2}))}render(1)};
 /* 解散と自分の選挙 */
-NC.dis=s=>{const N=G.N;return`<h2>${s.force?'衆議院の任期満了':'衆議院解散'}</h2><p class="big">${N.pm?'総理大臣として、全国の候補者の先頭に立つ。':s.force?'任期が満ち、総選挙が行われる。':'本会議場で議長が解散詔書を読み上げ、万歳の声が響いた。'}内閣支持率は${Math.round(N.ap)}%。${N.pty==4?'':N.pty==N.gov.m?'与党への':'野党への'}${N.pty==4?'':N.ap>44==(N.pty==N.gov.m)?'追い風':'逆風'}${N.pty==4?'':'が吹いている。'}</p>${N.h=='衆'?btn('nel','','選挙区へ戻る'):btn('ngen','','開票を見守る','b2')}`};
-NC.own=()=>`<h2>参議院の任期満了</h2><p class="big">六年の任期が終わる。議席を守る戦いが始まる。</p>${btn('nel','','選挙区へ戻る')}`;
-OP.nel=()=>{G.q=[];natCamp()};OP.ngen=()=>{G.q.shift();const r=G.q;G.q=[];genElec();G.q=[...G.q,...r];if(!G.N.pm)prune();render(1)};
+NC.dis=s=>{const N=G.N;return`<h2>${s.force?'衆議院の任期満了':'衆議院解散'}</h2><p class="big">${N.pm?'総理大臣として、全国の候補者の先頭に立つ。':s.force?'任期が満ち、総選挙が行われる。':'本会議場で議長が解散詔書を読み上げ、万歳の声が響いた。'}内閣支持率は${Math.round(N.ap)}%。${N.pty==4?'':N.pty==N.gov.m?'与党への':'野党への'}${N.pty==4?'':N.ap>44==(N.pty==N.gov.m)?'追い風':'逆風'}${N.pty==4?'':'が吹いている。'}</p>${N.h=='衆'?btn('nel','','選挙に臨む'):btn('ngen','','開票を見守る','b2')}`};
+NC.own=()=>`<h2>参議院の任期満了</h2><p class="big">六年の任期が終わる。議席を守る戦いが始まる。</p>${btn('nel','','選挙に臨む')}`;
+OP.nel=()=>{G.q=[];goElec()};OP.ngen=()=>{G.q.shift();const r=G.q;G.q=[];genElec();G.q=[...G.q,...r];if(!G.N.pm)prune();render(1)};
 const seatBar=(a,w)=>`<div class="cnt" style="display:flex">${a.map((v,i)=>`<i style="width:${v/w*100}%;background:${PTY[i].c}"></i>`).join('')}</div>`;
 NC.gen=s=>{const N=G.N,g=[N.gov.m,...N.gov.co],n=g.reduce((a,i)=>a+N.seat[i],0);return`<h2>総選挙の結果</h2>${seatBar(N.seat,465)}<div class="kv">${PTY.map((p,i)=>`<div><span><b style="color:${p.c}">●</b> ${p.n}</span><b class="num">${N.seat[i]} <small>${N.seat[i]-s.was[i]>=0?'+':'−'}${Math.abs(N.seat[i]-s.was[i])}</small></b></div>`).join('')}</div><p class="big">${s.chg?'<b>政権交代。</b>':''}${g.map(i=>PTY[i].n).join('と')}が${n}議席で${n>=233?'過半数の233を得て':'少数与党として'}政権を担う。</p>${btn('adv','','次へ','b2')}`};
 /* ---------- 党代表選挙 ---------- */
@@ -102,7 +102,7 @@ const prune=()=>{G.q=G.q.filter((x,i)=>i==0||!(['down','cab','disq'].includes(x.
 function endPM(why){prune();const N=G.N;N.lc=0;N.pm=0;N.lead=0;N.P=null;N.ap=48;N.npm=surn();N.par=cl(N.par-8);N.fame=cl(N.fame+8);hist(`総理大臣を退任（${why}）。在任${N.pmq}四半期`);N.ex=1}
 NC.down=()=>{const N=G.N;if(!N.pm)return btn('adv','','次へ','b2');return`<h2>退陣を求める声</h2><p class="big">内閣支持率${Math.round(N.ap)}%、党の結束${Math.round(N.P.uni)}。野党は内閣不信任決議案を準備し、与党の中からも「顔を替えるべきだ」という声が漏れている。</p>${ch('down','dis','衆議院を解散し、国民に問う',`総選挙で議席は${N.ap<30?'大きく減る':'減る'}見込み。勝てば求心力が戻る`)}${ch('down','cab','内閣を改造して立て直す',`人脈　${rl(rate({s:'net',d:5}))}`)}${ch('down','out','総辞職する','一議員に戻る')}`};
 OP.down=a=>{const N=G.N;if(a=='dis')return OP.disok();if(a=='out'){endPM('内閣総辞職');G.q[0]=res('内閣総辞職','官邸の玄関で花束を受け取った。車が門を出るとき、窓を少しだけ開けた。',[])}else{const ok=chk({s:'net',d:5});if(ok){G.q[0]=res('踏みとどまる','各グループの長と一人ずつ会い、首の皮一枚で残った。',nfx({ap:6,uni:9}));G.q.splice(1,0,{k:'cab'})}else{endPM('党内の支持を失う');G.q[0]=res('内閣総辞職','引き受けると言っていた三人が、同じ朝に断りの電話をかけてきた。それが答えだった。',[])}}render(1)};
-OP.disq=()=>{G.q=[{k:'disq'}];render(1)};OP.disno=()=>{G.q=[];render(1)};OP.disok=()=>{hist('衆議院を解散');G.q=[];G.N.h=='衆'?natCamp():(genElec(),G.pend='nTurn',render(1))};
+OP.disq=()=>{G.q=[{k:'disq'}];render(1)};OP.disno=()=>{G.q=[];render(1)};OP.disok=()=>{hist('衆議院を解散');G.q=[];G.N.h=='衆'?goElec():(genElec(),G.pend='nTurn',render(1))};
 NC.disq=()=>{const N=G.N,x=(N.ap-43)*3.5;return`<h2>解散の決断</h2><p class="big">伝家の宝刀は、抜く時期ですべてが決まる。いまの内閣支持率は${Math.round(N.ap)}%。党の独自調査では、与党第一党の議席は${Math.round(cl(214+x+(N.fame-45)*1.3,60,340))}前後。現在は${N.seat[N.pty]}。過半数は233。</p>${btn('disok','','解散する')}${btn('disno','','いまではない','b3')}`};
 /* ---------- 法案 ---------- */
 const NAMN={jimo:['地方の事業を優先する','成長と地方を重んじる党が喜ぶ。財政が悪化'],fuku:['低所得世帯に上乗せする','福祉を重んじる党が喜ぶ。財政が悪化'],kens:['5年後の見直しを義務づける','改革を重んじる党が喜ぶ'],joho:['使い道をすべて公開する','改革と福祉の党が評価。内閣支持率も少し上がる'],dan:['段階的に施行する','全党が少し歩み寄る。効果は9割'],kibo:['規模を8割に抑える','全党が歩み寄る。効果は8割']};

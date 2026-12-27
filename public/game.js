@@ -80,7 +80,9 @@ const fact=(kind,x,tone)=>G.facts.push({k:kind,x:tp(x),v:tone});
 const q=(...a)=>G.q.push(...a);
 const res=(ti,tx,ch,wh)=>({k:'res',ti:tp(ti),tx:tp(tx),ch:ch||[],wh});
 const newP=(g,a)=>({s:ri(1,99999),g:g||(R()<.65?'m':'f'),a:a||ri(38,72)});
-const pname=(p,no=[])=>pk(SUR.filter(x=>x!==(G&&G.nm)&&!no.includes(x)))+' '+pk(p.g=='f'?GIF:GIM);
+// 最近出た名字は、しばらく使わない
+const freshS=(no=[])=>{const u=G?G.nmu=G.nmu||[]:[],L=SUR.filter(x=>x!==(G&&G.nm)&&!no.includes(x)&&!u.includes(x)),n=pk(L);u.push(n);if(u.length>120)u.splice(0,u.length-120);return n};
+const pname=(p,no=[])=>freshS(no)+' '+pk(p.g=='f'?GIF:GIM);
 
 /* ---------- キャラクター作成 ---------- */
 function draft(){const h=pk(TW.filter(t=>!t.nodata)),g=R()<.5?'m':'f';return{nm:pk(SUR),gv:pk(g=='f'?GIF:GIM),g,s:ri(1,99999),age:ri(32,52),home:h.c,c:h.c,same:1,car:pk(CAREER).id,qh:'',qc:'',ph:h.pref,pcx:h.pref}}
