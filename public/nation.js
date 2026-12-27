@@ -9,14 +9,14 @@ VW.up=()=>{const t=T(),pf=prefOf(G.c),mid=G.upf=='term',g=upScore();return`<div 
  ${G.tier=='city'?`${tcard(pf)}<p>これまでの支持と実績から見た勝算は<b>${g>7?'十分にある':g>1?'五分':'厳しい'}</b>。知事になると、県全体の予算、議会、公約を動かします。</p>${ch('goPref',mid?1:0,pf.name+'知事選に出る',G.age<30?'被選挙権は30歳からです':'供託金300万円　選挙戦17日間','',G.age<30)}`:''}
  <h2>国会を目指す</h2><p>${tp('地元の票が土台になる。'+(G.tier=='pref'?'知事の知名度は、国政でも強い武器だ。':'知事を経るより早いが、知名度では不利になる。'))}国会議員は、党内の評価と同志を増やし、大臣、党首、総理を目指します。</p>
  <div class="g2">${ch('np','h|衆','衆議院','定数465。任期4年、解散あり',G.npk.h=='衆'?'on':'')}${ch('np','h|参','参議院',G.age<30?'30歳から立候補できます':'定数248。任期6年、解散なし',G.npk.h=='参'?'on':'',G.age<30)}</div>
- ${PTY.map((p,i)=>{const no=i==0&&G.st.net<6&&G.sup<58;return ch('np','p|'+i,p.n,no?'公認には人脈6以上か支持率58%以上が必要':p.d+(i==0?'。いまの与党':''),G.npk.p==i?'on':'',no)}).join('')}
- <button class="btn" data-o="goNat" data-a="${mid?1:0}" ${G.npk.p==null?'disabled':''}>${G.npk.p==null?'政党を選ぶ':PTY[G.npk.p].n+(G.npk.p==4?'で':'の公認で')+G.npk.h+'議院選挙に出る'}</button>${btn('upback','','いまは動かない','b3')}<small>政党と国会議員は架空です。議席数の初期値もゲーム内の設定です。</small></div>`};
+ ${PTY.map((p,i)=>{const no=i==0&&G.st.net<6&&G.sup<58&&!promOf(0);return ch('np','p|'+i,p.n+(promOf(i)?'　<span class="tag g">約束あり</span>':''),no?'公認には人脈6以上か支持率58%以上が必要':p.d+(i==0?'。いまの与党':''),G.npk.p==i?'on':'',no)}).join('')}${vHi1()}${promNote()}
+ <button class="btn" data-o="goNat" data-a="${mid?1:0}" ${G.npk.p==null?'disabled':''}>${G.npk.p==null?'政党を選ぶ':PTY[G.npk.p].n+(G.npk.p==4?'で':'の公認で')+G.npk.h+'議院選挙'+(G.npk.r=='h'&&hi1(G.npk.p,G.npk.h)?'の比例代表':'')+'に出る'}</button>${btn('upback','','いまは動かない','b3')}<small>政党と国会議員は架空です。議席数の初期値もゲーム内の設定です。</small></div>`};
 Object.assign(OP,{
- up(f){G.upf=f;G.npk={h:'衆',p:null};G.ph='up';render(1)},upback(){G.ph=G.upf;render(1)},np(a){const[k,v]=a.split('|');G.npk[k]=k=='p'?+v:v;render()},
+ up(f){G.upf=f;G.npk={h:'衆',p:null,r:'s'};G.ph='up';render(1)},upback(){G.ph=G.upf;render(1)},np(a){const[k,v]=a.split('|');G.npk[k]=k=='p'?+v:v;render()},
  goPref(m){const c=prefOf(G.c),e=upScore()+cl(G.pop/c.pop*10,0,5);if(+m)G.tru=cl(G.tru-6);leaveOffice(+m);G.tier='pref';G.c=c.c;G.el=e;G.tru=cl(42+G.tru*.25);G.hp=cl(G.hp+15);setup();toManifest(0)},
  backcity(){const p=G.past.pop();Object.assign(G,p.snap);G.tier='city';G.y+=4;G.age+=4;G.lost=0;G.el=8;G.inc=0;G.own+=350;G.hp=cl(G.hp+30);G.fac=FAC.map(()=>({att:48,s:0}));G.ppl=null;hist('地元に戻り、もう一度立つ');toManifest(0)},
- goNat(m){const pr=G.tier=='pref',S=G.st,j=cl(26+G.sup*.33+G.term*1.5+G.done.length*.5+(pr?14:0)+S.net*1.4-(+m?4:0),20,92),f=(pr?46:22)+(G.tv+G.wb-100)*.15;leaveOffice(+m);G.tier='nat';G.c=prefOf(G.c).c;
-  G.N={h:G.npk.h,pty:G.npk.p,jib:j,fame:cl(f),par:pr?50:40,ally:pr?8:3,ap:45,win:0,ach:0,law:[],pj:null,post:null,rel:[50,50,50,50,50],seat:[228,121,63,24,29],up:[118,66,33,15,16],gov:{m:0,co:[3]},pm:0,lead:0,pmq:0,q:0,lt:16,ut:0,uq:4,lq:7,npm:surn(),used:{},x:pr?10:4};G.hp=cl(G.hp+15);natCamp()}});
+ goNat(m){const pr=G.tier=='pref',S=G.st,j=cl(26+G.sup*.33+G.term*1.5+G.done.length*.5+(pr?14:0)+S.net*1.4-(+m?4:0),20,92),f=famN(),l1=G.npk.r=='h'?hi1(G.npk.p,G.npk.h):0;leaveOffice(+m);G.prom=null;G.tier='nat';G.c=prefOf(G.c).c;
+  G.N={h:G.npk.h,pty:G.npk.p,jib:j,fame:cl(f),par:pr?50:40,ally:pr?8:3,ap:45,win:0,ach:0,law:[],pj:null,post:null,rel:[50,50,50,50,50],seat:[228,121,63,24,29],up:[118,66,33,15,16],gov:{m:0,co:[3]},pm:0,lead:0,pmq:0,q:0,lt:16,ut:0,uq:4,lq:7,npm:surn(),used:{},x:pr?10:4};G.hp=cl(G.hp+15);if(l1){G.N.hb=(l1>1?78:62)-hiS();OP.how('h')}else natCamp()}});
 /* ---------- 国政選挙 ---------- */
 const inGov=()=>{const N=G.N;return N.pty==N.gov.m||N.gov.co.includes(N.pty)};
 function natCamp(){const N=G.N,t=T(),w=N.pty==4?-4:N.pty==N.gov.m?(N.ap-42)*.22:(44-N.ap)*.16;const me=19+N.jib*.42+N.fame*.12+G.st.talk*.7+w+(N.pm?8:N.post&&N.post.k=='min'?3:0);
